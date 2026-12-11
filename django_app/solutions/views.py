@@ -185,7 +185,7 @@ def solution_new(request):
             name=name,
             department=Department.objects.filter(pk=department_id).first() if department_id else None,
             category=category,
-            technology=technology if category == 'extensive' else '',
+            technology=technology if category in ('extensive', 'simple') else '',
             description=description,
             app_url=request.POST.get('app_url', '').strip(),
             admin_login=request.POST.get('admin_login', '').strip(),
@@ -209,7 +209,7 @@ def solution_edit(request, pk):
         department_id = request.POST.get('department', '').strip()
         sol.department = Department.objects.filter(pk=department_id).first() if department_id else None
         sol.category = request.POST.get('category', sol.category)
-        sol.technology = request.POST.get('technology', '') if sol.category == 'extensive' else ''
+        sol.technology = request.POST.get('technology', '') if sol.category in ('extensive', 'simple') else ''
         sol.description = request.POST.get('description', '').strip()
         sol.app_url = request.POST.get('app_url', '').strip()
         sol.admin_login = request.POST.get('admin_login', '').strip()
@@ -308,7 +308,7 @@ def solution_import(request):
                     name=name,
                     department=department,
                     category=category,
-                    technology=technology if category == 'extensive' else '',
+                    technology=technology if category in ('extensive', 'simple') else '',
                     created_by=request.user,
                 )
                 created += 1
