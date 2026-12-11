@@ -182,6 +182,10 @@ class SolutionDocument(models.Model):
         return self.file.name.lower().endswith('.pdf')
 
     @property
+    def is_docx(self):
+        return self.file.name.lower().endswith('.docx')
+
+    @property
     def filename(self):
         return os.path.basename(self.file.name)
 

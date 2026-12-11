@@ -17,5 +17,6 @@ urlpatterns = [
     path('<int:pk>/log/<int:log_pk>/usun/',    views.solution_log_delete,   name='solution_log_delete'),
     path('<int:pk>/dokument/dodaj/',           views.solution_doc_add,      name='solution_doc_add'),
     path('<int:pk>/dokument/<int:doc_pk>/usun/', views.solution_doc_delete, name='solution_doc_delete'),
+    path('<int:pk>/dokument/<int:doc_pk>/podglad/', views.solution_doc_preview, name='solution_doc_preview'),
     path('<int:pk>/import-danych/',            views.solution_data_import,  name='solution_data_import'),
 ]
