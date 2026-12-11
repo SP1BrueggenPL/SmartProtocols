@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Podgląd – {{ doc.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{% url 'solution_detail' sol.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0 fw-bold text-truncate">
+    <i class="bi bi-{% if doc.is_pdf %}file-earmark-pdf text-danger{% else %}file-earmark-word text-primary{% endif %} me-2"></i>
+    {{ doc.title }}
+  </h4>
+  <a href="{{ doc.file.url }}" download class="btn btn-outline-primary btn-sm ms-auto">
+    <i class="bi bi-download me-1"></i>Pobierz
+  </a>
+</div>
+
+{% if doc.is_pdf %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <iframe src="{{ doc.file.url }}" style="width:100%;height:85vh;border:0;border-radius:.375rem"></iframe>
+  </div>
+</div>
+{% elif error %}
+<div class="alert alert-warning">{{ error }}</div>
+{% elif html %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4 p-md-5" style="max-width:900px;margin:0 auto;">
+    <div class="docx-preview">{{ html|safe }}</div>
+  </div>
+</div>
+<style>
+  .docx-preview { font-family: 'Calibri', 'Segoe UI', sans-serif; line-height: 1.5; }
+  .docx-preview img { max-width: 100%; height: auto; }
+  .docx-preview table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
+  .docx-preview table td, .docx-preview table th { border: 1px solid #dee2e6; padding: .4rem .6rem; }
+</style>
+{% else %}
+<div class="alert alert-secondary">Brak podglądu dla tego typu pliku. Pobierz plik, aby go otworzyć.</div>
+{% endif %}
+{% endblock %}

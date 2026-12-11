@@ -170,7 +170,9 @@
               </div>
             </div>
             <div class="d-flex gap-1 flex-shrink-0">
-              <a href="{{ doc.file.url }}" download class="btn btn-sm btn-outline-secondary"><i class="bi bi-download"></i></a>
+              <a href="{% url 'solution_doc_preview' sol.pk doc.pk %}" target="_blank"
+                 class="btn btn-sm btn-outline-secondary" title="Podgląd"><i class="bi bi-eye"></i></a>
+              <a href="{{ doc.file.url }}" download class="btn btn-sm btn-outline-secondary" title="Pobierz"><i class="bi bi-download"></i></a>
               <form method="post" action="{% url 'solution_doc_delete' sol.pk doc.pk %}" onsubmit="return confirm('Usunąć ten plik?')">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>

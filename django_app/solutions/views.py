@@ -357,6 +357,24 @@ def solution_doc_delete(request, pk, doc_pk):
     return redirect('solution_detail', pk=pk)
 
 
+@_require_view
+def solution_doc_preview(request, pk, doc_pk):
+    sol = get_object_or_404(Solution, pk=pk)
+    doc = get_object_or_404(SolutionDocument, pk=doc_pk, solution=sol)
+    html = None
+    error = None
+    if doc.is_docx:
+        try:
+            import mammoth
+            with doc.file.open('rb') as f:
+                html = mammoth.convert_to_html(f).value
+        except Exception:
+            error = 'Nie udało się wygenerować podglądu tego pliku. Pobierz go, aby go otworzyć.'
+    return render(request, 'solutions/solution_doc_preview.html', {
+        'sol': sol, 'doc': doc, 'html': html, 'error': error,
+    })
+
+
 # --- Rich data import from the Teams/SharePoint PDM templates ---
 
 @_require_edit
