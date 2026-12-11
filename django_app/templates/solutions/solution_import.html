@@ -46,13 +46,9 @@
           </select>
         </div>
 
-        <div class="col-md-4" id="tech-field" style="display:none">
+        <div class="col-md-4" id="tech-field">
           <label class="form-label fw-semibold">Technologia</label>
-          <select name="technology" class="form-select">
-            <option value="power_platform">Power Platform</option>
-            <option value="vibe_coding">Vibe Coding</option>
-            <option value="other">Inne</option>
-          </select>
+          <select name="technology" id="id_technology" class="form-select"></select>
         </div>
 
         <div class="col-12 d-flex gap-2">
@@ -67,9 +63,25 @@
 </div>
 
 <script>
+const TECH_OPTIONS_BY_CATEGORY = {
+  extensive: [['power_platform', 'Power Platform'], ['vibe_coding', 'Vibe Coding'], ['other', 'Inne']],
+  simple:    [['power_automate', 'Power Automate'], ['copilot_agent', 'Copilot Agent'], ['automated_prompt', 'Zautomatyzowany prompt'], ['other', 'Inne']],
+};
+
 function toggleTech() {
-  document.getElementById('tech-field').style.display =
-    document.getElementById('id_cat').value === 'extensive' ? '' : 'none';
+  const cat = document.getElementById('id_cat').value;
+  const field = document.getElementById('tech-field');
+  const select = document.getElementById('id_technology');
+  const options = TECH_OPTIONS_BY_CATEGORY[cat];
+
+  if (!options) {
+    field.style.display = 'none';
+    return;
+  }
+  field.style.display = '';
+  select.innerHTML = options.map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
 }
+
+toggleTech();
 </script>
 {% endblock %}

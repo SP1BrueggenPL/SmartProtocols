@@ -45,13 +45,9 @@
         </div>
 
         <div class="col-md-4" id="tech-field"
-             {% if not sol or sol.category != 'extensive' %}style="display:none"{% endif %}>
+             {% if not sol or sol.category == 'support' %}style="display:none"{% endif %}>
           <label class="form-label fw-semibold">Technologia</label>
-          <select name="technology" class="form-select">
-            <option value="power_platform" {% if sol and sol.technology == 'power_platform' %}selected{% endif %}>Power Platform</option>
-            <option value="vibe_coding"    {% if sol and sol.technology == 'vibe_coding'    %}selected{% endif %}>Vibe Coding</option>
-            <option value="other"          {% if sol and sol.technology == 'other'           %}selected{% endif %}>Inne</option>
-          </select>
+          <select name="technology" id="id_technology" class="form-select" data-selected="{% if sol %}{{ sol.technology }}{% endif %}"></select>
         </div>
 
         <div class="col-md-4">
@@ -73,7 +69,7 @@
 
         <div class="col-md-6">
           <label class="form-label fw-semibold">Link do aplikacji</label>
-          <input type="url" name="app_url" class="form-control" placeholder="https://…"
+          <input type="text" name="app_url" class="form-control" placeholder="https://…"
                  value="{% if sol %}{{ sol.app_url }}{% endif %}">
         </div>
         <div class="col-md-3">
@@ -106,9 +102,29 @@
 </div>
 
 <script>
+const TECH_OPTIONS_BY_CATEGORY = {
+  extensive: [['power_platform', 'Power Platform'], ['vibe_coding', 'Vibe Coding'], ['other', 'Inne']],
+  simple:    [['power_automate', 'Power Automate'], ['copilot_agent', 'Copilot Agent'], ['automated_prompt', 'Zautomatyzowany prompt'], ['other', 'Inne']],
+};
+
 function toggleTech() {
   const cat = document.getElementById('id_category').value;
-  document.getElementById('tech-field').style.display = cat === 'extensive' ? '' : 'none';
+  const field = document.getElementById('tech-field');
+  const select = document.getElementById('id_technology');
+  const options = TECH_OPTIONS_BY_CATEGORY[cat];
+
+  if (!options) {
+    field.style.display = 'none';
+    return;
+  }
+  field.style.display = '';
+
+  const selected = select.dataset.selected;
+  select.innerHTML = options.map(([value, label]) =>
+    `<option value="${value}" ${value === selected ? 'selected' : ''}>${label}</option>`
+  ).join('');
 }
+
+toggleTech();
 </script>
 {% endblock %}

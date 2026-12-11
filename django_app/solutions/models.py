@@ -23,10 +23,28 @@ CATEGORY_CHOICES = [
 ]
 
 TECHNOLOGY_CHOICES = [
-    ('power_platform', 'Power Platform'),
-    ('vibe_coding',    'Vibe Coding'),
-    ('other',          'Inne'),
+    ('power_platform',   'Power Platform'),
+    ('vibe_coding',      'Vibe Coding'),
+    ('power_automate',   'Power Automate'),
+    ('copilot_agent',    'Copilot Agent'),
+    ('automated_prompt', 'Zautomatyzowany prompt'),
+    ('other',            'Inne'),
 ]
+
+# Technologie dostępne dla poszczególnych kategorii projektu (sterują opcjami w formularzu)
+TECHNOLOGY_CHOICES_BY_CATEGORY = {
+    'extensive': [
+        ('power_platform', 'Power Platform'),
+        ('vibe_coding',    'Vibe Coding'),
+        ('other',          'Inne'),
+    ],
+    'simple': [
+        ('power_automate',   'Power Automate'),
+        ('copilot_agent',    'Copilot Agent'),
+        ('automated_prompt', 'Zautomatyzowany prompt'),
+        ('other',            'Inne'),
+    ],
+}
 
 LOG_TYPE_CHOICES = [
     ('feature',    'Nowa funkcja'),
@@ -67,7 +85,7 @@ class Solution(models.Model):
     technology     = models.CharField(max_length=20, choices=TECHNOLOGY_CHOICES, blank=True, default='',
                                       verbose_name='Technologia')
     description    = models.TextField(blank=True, default='', verbose_name='Opis zapotrzebowania')
-    app_url        = models.URLField(blank=True, default='', verbose_name='Link do aplikacji')
+    app_url        = models.TextField(blank=True, default='', verbose_name='Link do aplikacji')
     admin_login    = models.CharField(max_length=255, blank=True, default='', verbose_name='Login administracyjny')
     admin_password = models.CharField(max_length=255, blank=True, default='', verbose_name='Hasło administracyjne')
     start_date     = models.DateField(null=True, blank=True, verbose_name='Data rozpoczęcia prac')
