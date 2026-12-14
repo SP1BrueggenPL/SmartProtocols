@@ -165,7 +165,9 @@ class SolutionDocument(models.Model):
     environment = models.CharField(max_length=10, choices=ENVIRONMENT_CHOICES, blank=True, default='',
                                    verbose_name='Środowisko (dla backupów)')
     title       = models.CharField(max_length=255, verbose_name='Tytuł dokumentu')
-    file        = models.FileField(upload_to=_doc_upload_path, verbose_name='Plik')
+    file        = models.FileField(upload_to=_doc_upload_path, blank=True, default='', verbose_name='Plik')
+    external_url = models.TextField(blank=True, default='',
+                                    verbose_name='Link zewnętrzny (np. backup na GitHub)')
     uploaded_at = models.DateTimeField(auto_now_add=True)
     uploaded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
                                     related_name='uploaded_docs')
@@ -176,6 +178,14 @@ class SolutionDocument(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def is_link(self):
+        return bool(self.external_url)
+
+    @property
+    def is_github_link(self):
+        return 'github.com' in self.external_url.lower()
 
     @property
     def is_pdf(self):
