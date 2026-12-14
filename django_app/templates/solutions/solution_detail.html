@@ -145,21 +145,40 @@
             </select>
           </div>
           <div class="col-sm-5">
-            <input type="file" name="files" class="form-control form-control-sm" multiple required>
+            <div class="btn-group btn-group-sm w-100 mb-1" role="group">
+              <input type="radio" class="btn-check" name="doc_type" id="doc_type_file" value="file" checked onchange="toggleDocType()">
+              <label class="btn btn-outline-secondary" for="doc_type_file">Plik</label>
+              <input type="radio" class="btn-check" name="doc_type" id="doc_type_link" value="link" onchange="toggleDocType()">
+              <label class="btn btn-outline-secondary" for="doc_type_link">Link (np. GitHub)</label>
+            </div>
+          </div>
+          <div class="col-12" id="doc-file-field">
+            <input type="file" name="files" class="form-control form-control-sm" multiple>
+          </div>
+          <div class="col-12 d-none" id="doc-link-field">
+            <input type="text" name="link_url" class="form-control form-control-sm mb-1" placeholder="https://github.com/...">
+            <input type="text" name="title" class="form-control form-control-sm" placeholder="Tytuł (opcjonalnie)">
           </div>
           <div class="col-12">
             <button type="submit" class="btn btn-sm btn-outline-primary">
-              <i class="bi bi-upload me-1"></i>Wgraj plik(i)
+              <i class="bi bi-upload me-1"></i>Dodaj
             </button>
           </div>
         </form>
+        <script>
+        function toggleDocType() {
+          const isLink = document.getElementById('doc_type_link').checked;
+          document.getElementById('doc-file-field').classList.toggle('d-none', isLink);
+          document.getElementById('doc-link-field').classList.toggle('d-none', !isLink);
+        }
+        </script>
 
         {% if documents %}
         <div class="list-group list-group-flush">
           {% for doc in documents %}
           <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-2 text-truncate">
-              <i class="bi bi-{% if doc.is_pdf %}file-earmark-pdf text-danger{% else %}file-earmark-word text-primary{% endif %}"></i>
+              <i class="bi bi-{% if doc.is_link %}{% if doc.is_github_link %}github{% else %}link-45deg{% endif %} text-dark{% elif doc.is_pdf %}file-earmark-pdf text-danger{% else %}file-earmark-word text-primary{% endif %}"></i>
               <div class="text-truncate">
                 <div class="fw-semibold text-truncate small">{{ doc.title }}</div>
                 <small class="text-muted">
@@ -170,9 +189,14 @@
               </div>
             </div>
             <div class="d-flex gap-1 flex-shrink-0">
+              {% if doc.is_link %}
+              <a href="{{ doc.external_url }}" target="_blank"
+                 class="btn btn-sm btn-outline-secondary" title="Otwórz link"><i class="bi bi-box-arrow-up-right"></i></a>
+              {% else %}
               <a href="{% url 'solution_doc_preview' sol.pk doc.pk %}" target="_blank"
                  class="btn btn-sm btn-outline-secondary" title="Podgląd"><i class="bi bi-eye"></i></a>
               <a href="{{ doc.file.url }}" download class="btn btn-sm btn-outline-secondary" title="Pobierz"><i class="bi bi-download"></i></a>
+              {% endif %}
               <form method="post" action="{% url 'solution_doc_delete' sol.pk doc.pk %}" onsubmit="return confirm('Usunąć ten plik?')">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>

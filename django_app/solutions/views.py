@@ -328,8 +328,26 @@ def solution_doc_add(request, pk):
     if request.method == 'POST':
         category = request.POST.get('category', 'documentation')
         environment = request.POST.get('environment', '') if category == 'backup' else ''
-        files = request.FILES.getlist('files')
+        doc_type = request.POST.get('doc_type', 'file')
         title_override = request.POST.get('title', '').strip()
+
+        if doc_type == 'link':
+            link_url = request.POST.get('link_url', '').strip()
+            if not link_url:
+                messages.error(request, 'Podaj adres linku.')
+                return redirect('solution_detail', pk=pk)
+            SolutionDocument.objects.create(
+                solution=sol,
+                category=category,
+                environment=environment,
+                title=title_override or link_url,
+                external_url=link_url,
+                uploaded_by=request.user,
+            )
+            messages.success(request, 'Link dodany.')
+            return redirect('solution_detail', pk=pk)
+
+        files = request.FILES.getlist('files')
         if not files:
             messages.error(request, 'Wybierz przynajmniej jeden plik.')
             return redirect('solution_detail', pk=pk)
@@ -361,6 +379,8 @@ def solution_doc_delete(request, pk, doc_pk):
 def solution_doc_preview(request, pk, doc_pk):
     sol = get_object_or_404(Solution, pk=pk)
     doc = get_object_or_404(SolutionDocument, pk=doc_pk, solution=sol)
+    if doc.is_link:
+        return redirect(doc.external_url)
     html = None
     error = None
     if doc.is_docx:
