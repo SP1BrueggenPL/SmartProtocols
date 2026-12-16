@@ -200,6 +200,14 @@ class SolutionDocument(models.Model):
         return self.file.name.lower().endswith('.docx')
 
     @property
+    def is_txt(self):
+        return self.file.name.lower().endswith('.txt')
+
+    @property
+    def is_editable(self):
+        return self.is_docx or self.is_txt
+
+    @property
     def filename(self):
         return os.path.basename(self.file.name)
 

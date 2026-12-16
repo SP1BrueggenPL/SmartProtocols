@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Edytuj – {{ doc.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{% url 'solution_doc_preview' sol.pk doc.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="mb-0 fw-bold text-truncate">
+    <i class="bi bi-pencil me-2 text-primary"></i>Edytuj – {{ doc.title }}
+  </h4>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+
+  {% if doc.is_txt %}
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <textarea name="content" class="form-control font-monospace" rows="24" style="resize:vertical">{{ text }}</textarea>
+    </div>
+  </div>
+  {% else %}
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div class="border-bottom p-2 d-flex gap-1 bg-light">
+        <button type="button" class="btn btn-sm btn-outline-secondary" onmousedown="event.preventDefault()" onclick="fmt('bold')"><i class="bi bi-type-bold"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onmousedown="event.preventDefault()" onclick="fmt('italic')"><i class="bi bi-type-italic"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onmousedown="event.preventDefault()" onclick="fmt('formatBlock', 'H2')">H2</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onmousedown="event.preventDefault()" onclick="fmt('formatBlock', 'H3')">H3</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onmousedown="event.preventDefault()" onclick="fmt('formatBlock', 'P')">¶</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onmousedown="event.preventDefault()" onclick="fmt('insertUnorderedList')"><i class="bi bi-list-ul"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onmousedown="event.preventDefault()" onclick="fmt('insertOrderedList')"><i class="bi bi-list-ol"></i></button>
+      </div>
+      <div id="editor" class="docx-preview p-4" contenteditable="true" style="min-height:60vh;outline:none">{{ html|safe }}</div>
+    </div>
+  </div>
+  <input type="hidden" name="html_content" id="html_content">
+  <div class="form-text mt-2">
+    Edycja zachowuje tekst, pogrubienie/kursywę, nagłówki i listy. Obrazy, tabele i zaawansowane style oryginalnego pliku nie zostaną zachowane po zapisie.
+  </div>
+  <style>
+    .docx-preview { font-family: 'Calibri', 'Segoe UI', sans-serif; line-height: 1.5; }
+  </style>
+  <script>
+    function fmt(cmd, value) {
+      document.execCommand(cmd, false, value || null);
+      document.getElementById('editor').focus();
+    }
+    document.querySelector('form').addEventListener('submit', function () {
+      document.getElementById('html_content').value = document.getElementById('editor').innerHTML;
+    });
+  </script>
+  {% endif %}
+
+  <div class="col-12 d-flex gap-2 mt-3">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i>Zapisz</button>
+    <a href="{% url 'solution_doc_preview' sol.pk doc.pk %}" class="btn btn-outline-secondary">Anuluj</a>
+  </div>
+</form>
+{% endblock %}

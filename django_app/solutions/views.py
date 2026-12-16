@@ -2,6 +2,7 @@ from datetime import date as _date
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.files.base import ContentFile
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .imports import parse_checklist_docx, parse_updatelogs_xlsx
@@ -384,6 +385,7 @@ def solution_doc_preview(request, pk, doc_pk):
     if doc.is_link:
         return redirect(doc.external_url)
     html = None
+    text = None
     error = None
     if doc.is_docx:
         try:
@@ -392,8 +394,57 @@ def solution_doc_preview(request, pk, doc_pk):
                 html = mammoth.convert_to_html(f).value
         except Exception:
             error = 'Nie udało się wygenerować podglądu tego pliku. Pobierz go, aby go otworzyć.'
+    elif doc.is_txt:
+        try:
+            with doc.file.open('rb') as f:
+                raw = f.read()
+            try:
+                text = raw.decode('utf-8')
+            except UnicodeDecodeError:
+                text = raw.decode('latin-1')
+        except Exception:
+            error = 'Nie udało się odczytać tego pliku. Pobierz go, aby go otworzyć.'
     return render(request, 'solutions/solution_doc_preview.html', {
-        'sol': sol, 'doc': doc, 'html': html, 'error': error,
+        'sol': sol, 'doc': doc, 'html': html, 'text': text, 'error': error,
+        'can_edit': _can_edit(request.user),
+    })
+
+
+@_require_edit
+def solution_doc_edit(request, pk, doc_pk):
+    sol = get_object_or_404(Solution, pk=pk)
+    doc = get_object_or_404(SolutionDocument, pk=doc_pk, solution=sol)
+    if not doc.is_editable:
+        return redirect('solution_doc_preview', pk=pk, doc_pk=doc_pk)
+
+    if request.method == 'POST':
+        filename = doc.filename
+        if doc.is_txt:
+            content = request.POST.get('content', '')
+            new_bytes = content.encode('utf-8')
+        else:
+            from .docx_edit import html_to_docx_bytes
+            new_bytes = html_to_docx_bytes(request.POST.get('html_content', ''))
+        doc.file.delete(save=False)
+        doc.file.save(filename, ContentFile(new_bytes), save=True)
+        messages.success(request, 'Dokument zapisany.')
+        return redirect('solution_doc_preview', pk=pk, doc_pk=doc_pk)
+
+    html = None
+    text = None
+    if doc.is_docx:
+        import mammoth
+        with doc.file.open('rb') as f:
+            html = mammoth.convert_to_html(f).value
+    else:
+        with doc.file.open('rb') as f:
+            raw = f.read()
+        try:
+            text = raw.decode('utf-8')
+        except UnicodeDecodeError:
+            text = raw.decode('latin-1')
+    return render(request, 'solutions/solution_doc_edit.html', {
+        'sol': sol, 'doc': doc, 'html': html, 'text': text,
     })
 
 
