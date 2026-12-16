@@ -117,6 +117,23 @@
             </span>
           </li>
           {% endfor %}
+          {% for step_num, step_name in pdm_optional_steps %}
+          <li class="list-group-item d-flex align-items-center gap-3 py-2 bg-light">
+            <form method="post" action="{% url 'solution_toggle_step' sol.pk step_num %}" class="mb-0">
+              {% csrf_token %}
+              <button type="submit"
+                      class="btn btn-sm {% if step_num in sol.completed_steps %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-circle"
+                      style="width:28px;height:28px;padding:0;line-height:1"
+                      title="{% if step_num in sol.completed_steps %}Cofnij{% else %}Zaznacz jako ukończone{% endif %}">
+                {% if step_num in sol.completed_steps %}<i class="bi bi-check"></i>{% else %}<span class="small">{{ step_num }}</span>{% endif %}
+              </button>
+            </form>
+            <span class="{% if step_num in sol.completed_steps %}text-muted text-decoration-line-through{% endif %}">
+              {{ step_name }}
+            </span>
+            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle ms-auto">opcjonalny</span>
+          </li>
+          {% endfor %}
         </ul>
       </div>
     </div>
@@ -178,7 +195,7 @@
           {% for doc in documents %}
           <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-2 text-truncate">
-              <i class="bi bi-{% if doc.is_link %}{% if doc.is_github_link %}github{% else %}link-45deg{% endif %} text-dark{% elif doc.is_pdf %}file-earmark-pdf text-danger{% else %}file-earmark-word text-primary{% endif %}"></i>
+              <i class="bi bi-{% if doc.is_link %}{% if doc.is_github_link %}github{% else %}link-45deg{% endif %} text-dark{% elif doc.is_pdf %}file-earmark-pdf text-danger{% elif doc.is_txt %}file-earmark-text text-secondary{% else %}file-earmark-word text-primary{% endif %}"></i>
               <div class="text-truncate">
                 <div class="fw-semibold text-truncate small">{{ doc.title }}</div>
                 <small class="text-muted">

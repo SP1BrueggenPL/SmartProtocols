@@ -16,6 +16,10 @@ PDM_STEPS = [
     (9, 'Opieka powdrożeniowa'),
 ]
 
+PDM_OPTIONAL_STEPS = [
+    (10, 'Post - Cave of T&I'),
+]
+
 CATEGORY_CHOICES = [
     ('support',   'Prośba o wsparcie'),
     ('simple',    'Prosty proces'),
@@ -194,6 +198,14 @@ class SolutionDocument(models.Model):
     @property
     def is_docx(self):
         return self.file.name.lower().endswith('.docx')
+
+    @property
+    def is_txt(self):
+        return self.file.name.lower().endswith('.txt')
+
+    @property
+    def is_editable(self):
+        return self.is_docx or self.is_txt
 
     @property
     def filename(self):

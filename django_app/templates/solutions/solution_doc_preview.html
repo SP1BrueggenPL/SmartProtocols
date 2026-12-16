@@ -5,12 +5,19 @@
 <div class="d-flex align-items-center gap-3 mb-4">
   <a href="{% url 'solution_detail' sol.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
   <h4 class="mb-0 fw-bold text-truncate">
-    <i class="bi bi-{% if doc.is_pdf %}file-earmark-pdf text-danger{% else %}file-earmark-word text-primary{% endif %} me-2"></i>
+    <i class="bi bi-{% if doc.is_txt %}file-earmark-text text-secondary{% elif doc.is_pdf %}file-earmark-pdf text-danger{% else %}file-earmark-word text-primary{% endif %} me-2"></i>
     {{ doc.title }}
   </h4>
-  <a href="{{ doc.file.url }}" download class="btn btn-outline-primary btn-sm ms-auto">
-    <i class="bi bi-download me-1"></i>Pobierz
-  </a>
+  <div class="ms-auto d-flex gap-2">
+    {% if can_edit and doc.is_editable %}
+    <a href="{% url 'solution_doc_edit' sol.pk doc.pk %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-pencil me-1"></i>Edytuj
+    </a>
+    {% endif %}
+    <a href="{{ doc.file.url }}" download class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-download me-1"></i>Pobierz
+    </a>
+  </div>
 </div>
 
 {% if doc.is_pdf %}
@@ -21,6 +28,12 @@
 </div>
 {% elif error %}
 <div class="alert alert-warning">{{ error }}</div>
+{% elif text is not None %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <pre class="mb-0" style="white-space:pre-wrap;word-break:break-word;">{{ text }}</pre>
+  </div>
+</div>
 {% elif html %}
 <div class="card border-0 shadow-sm">
   <div class="card-body p-4 p-md-5" style="max-width:900px;margin:0 auto;">
