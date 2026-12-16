@@ -16,6 +16,10 @@ PDM_STEPS = [
     (9, 'Opieka powdrożeniowa'),
 ]
 
+PDM_OPTIONAL_STEPS = [
+    (10, 'Post - Cave of T&I'),
+]
+
 CATEGORY_CHOICES = [
     ('support',   'Prośba o wsparcie'),
     ('simple',    'Prosty proces'),

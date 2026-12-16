@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .imports import parse_checklist_docx, parse_updatelogs_xlsx
-from .models import PDM_STEPS, Department, Solution, SolutionDocument, SolutionLog
+from .models import PDM_OPTIONAL_STEPS, PDM_STEPS, Department, Solution, SolutionDocument, SolutionLog
 
 # --- Access helpers ---
 
@@ -150,6 +150,7 @@ def solution_detail(request, pk):
         'logs': logs,
         'documents': documents,
         'pdm_steps': PDM_STEPS,
+        'pdm_optional_steps': PDM_OPTIONAL_STEPS,
     })
 
 
@@ -164,6 +165,7 @@ def solution_view(request, pk):
         'logs': logs,
         'documents': documents,
         'pdm_steps': PDM_STEPS,
+        'pdm_optional_steps': PDM_OPTIONAL_STEPS,
         'can_edit': _can_edit(request.user),
     })
 

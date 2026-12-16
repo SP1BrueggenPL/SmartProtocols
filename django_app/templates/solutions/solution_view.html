@@ -99,6 +99,17 @@
             </span>
           </li>
           {% endfor %}
+          {% for step_num, step_name in pdm_optional_steps %}
+          <li class="list-group-item d-flex align-items-center gap-3 py-2 bg-light">
+            <span class="{% if step_num in sol.completed_steps %}text-success{% else %}text-muted{% endif %} fs-5" style="width:24px;text-align:center">
+              {% if step_num in sol.completed_steps %}<i class="bi bi-check-circle-fill"></i>{% else %}<i class="bi bi-circle"></i>{% endif %}
+            </span>
+            <span class="{% if step_num in sol.completed_steps %}text-muted text-decoration-line-through{% endif %}">
+              <strong class="me-1 text-muted small">{{ step_num }}.</strong>{{ step_name }}
+            </span>
+            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle ms-auto">opcjonalny</span>
+          </li>
+          {% endfor %}
         </ul>
       </div>
     </div>
