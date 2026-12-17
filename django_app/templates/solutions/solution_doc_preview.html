@@ -5,7 +5,7 @@
 <div class="d-flex align-items-center gap-3 mb-4">
   <a href="{% url 'solution_detail' sol.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
   <h4 class="mb-0 fw-bold text-truncate">
-    <i class="bi bi-{% if doc.is_txt %}file-earmark-text text-secondary{% elif doc.is_pdf %}file-earmark-pdf text-danger{% else %}file-earmark-word text-primary{% endif %} me-2"></i>
+    <i class="bi bi-{% if doc.is_txt %}file-earmark-text text-secondary{% elif doc.is_pdf %}file-earmark-pdf text-danger{% elif doc.is_xlsx %}file-earmark-excel text-success{% else %}file-earmark-word text-primary{% endif %} me-2"></i>
     {{ doc.title }}
   </h4>
   <div class="ms-auto d-flex gap-2">
@@ -34,10 +34,14 @@
     <pre class="mb-0" style="white-space:pre-wrap;word-break:break-word;">{{ text }}</pre>
   </div>
 </div>
-{% elif html %}
+{% elif html is not None %}
 <div class="card border-0 shadow-sm">
   <div class="card-body p-4 p-md-5" style="max-width:900px;margin:0 auto;">
+    {% if html %}
     <div class="docx-preview">{{ html|safe }}</div>
+    {% else %}
+    <p class="text-muted mb-0">Ten dokument jest pusty.</p>
+    {% endif %}
   </div>
 </div>
 <style>
@@ -46,6 +50,43 @@
   .docx-preview table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
   .docx-preview table td, .docx-preview table th { border: 1px solid #dee2e6; padding: .4rem .6rem; }
 </style>
+{% elif xlsx_sheets %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    {% if xlsx_sheets|length > 1 %}
+    <ul class="nav nav-tabs mb-3" role="tablist">
+      {% for sheet in xlsx_sheets %}
+      <li class="nav-item" role="presentation">
+        <button class="nav-link {% if forloop.first %}active{% endif %}" data-bs-toggle="tab"
+                data-bs-target="#xlsx-sheet-{{ forloop.counter }}" type="button">{{ sheet.name }}</button>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <div class="tab-content">
+      {% for sheet in xlsx_sheets %}
+      <div class="tab-pane {% if forloop.first %}show active{% endif %}" id="xlsx-sheet-{{ forloop.counter }}">
+        {% if sheet.truncated %}
+        <div class="alert alert-secondary py-2 small">Pokazano pierwsze {{ sheet.rows|length }} wierszy arkusza. Pobierz plik, aby zobaczyć całość.</div>
+        {% endif %}
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered table-striped mb-0">
+            {% for row in sheet.rows %}
+            <tr>
+              {% for cell in row %}
+              {% if forloop.parentloop.first %}<th>{{ cell }}</th>{% else %}<td>{{ cell }}</td>{% endif %}
+              {% endfor %}
+            </tr>
+            {% empty %}
+            <tr><td class="text-muted">Pusty arkusz.</td></tr>
+            {% endfor %}
+          </table>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
 {% else %}
 <div class="alert alert-secondary">Brak podglądu dla tego typu pliku. Pobierz plik, aby go otworzyć.</div>
 {% endif %}
