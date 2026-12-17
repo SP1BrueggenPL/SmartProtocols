@@ -133,7 +133,7 @@
             {% for doc in g.list %}
             <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between">
               <div class="d-flex align-items-center gap-2 text-truncate">
-                <i class="bi bi-{% if doc.is_link %}{% if doc.is_github_link %}github{% else %}link-45deg{% endif %} text-dark{% elif doc.is_pdf %}file-earmark-pdf text-danger{% elif doc.is_txt %}file-earmark-text text-secondary{% else %}file-earmark-word text-primary{% endif %} fs-5"></i>
+                <i class="bi bi-{% if doc.is_link %}{% if doc.is_github_link %}github{% else %}link-45deg{% endif %} text-dark{% elif doc.is_pdf %}file-earmark-pdf text-danger{% elif doc.is_txt %}file-earmark-text text-secondary{% elif doc.is_xlsx %}file-earmark-excel text-success{% else %}file-earmark-word text-primary{% endif %} fs-5"></i>
                 <div class="text-truncate">
                   <div class="fw-semibold text-truncate">{{ doc.title }}</div>
                   <small class="text-muted">

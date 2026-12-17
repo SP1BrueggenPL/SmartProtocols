@@ -50,6 +50,29 @@ def _require_edit(view_fn):
     return wrapper
 
 
+XLSX_PREVIEW_ROW_LIMIT = 500
+
+
+def _read_xlsx_preview(fieldfile):
+    """Read an uploaded .xlsx into a plain list of sheets for read-only preview."""
+    import openpyxl
+
+    with fieldfile.open('rb') as f:
+        wb = openpyxl.load_workbook(f, data_only=True, read_only=True)
+        sheets = []
+        for ws in wb.worksheets:
+            rows = []
+            truncated = False
+            for i, row in enumerate(ws.iter_rows(values_only=True)):
+                if i >= XLSX_PREVIEW_ROW_LIMIT:
+                    truncated = True
+                    break
+                rows.append(['' if c is None else c for c in row])
+            sheets.append({'name': ws.title, 'rows': rows, 'truncated': truncated})
+        wb.close()
+    return sheets
+
+
 def _parse_date(raw):
     raw = (raw or '').strip()
     if not raw:
@@ -386,6 +409,7 @@ def solution_doc_preview(request, pk, doc_pk):
         return redirect(doc.external_url)
     html = None
     text = None
+    xlsx_sheets = None
     error = None
     if doc.is_docx:
         try:
@@ -404,8 +428,13 @@ def solution_doc_preview(request, pk, doc_pk):
                 text = raw.decode('latin-1')
         except Exception:
             error = 'Nie udało się odczytać tego pliku. Pobierz go, aby go otworzyć.'
+    elif doc.is_xlsx:
+        try:
+            xlsx_sheets = _read_xlsx_preview(doc.file)
+        except Exception:
+            error = 'Nie udało się wygenerować podglądu tego pliku. Pobierz go, aby go otworzyć.'
     return render(request, 'solutions/solution_doc_preview.html', {
-        'sol': sol, 'doc': doc, 'html': html, 'text': text, 'error': error,
+        'sol': sol, 'doc': doc, 'html': html, 'text': text, 'xlsx_sheets': xlsx_sheets, 'error': error,
         'can_edit': _can_edit(request.user),
     })
 
